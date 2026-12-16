@@ -97,7 +97,13 @@ leftover of the same name first so an interrupted build retries cleanly
 session parameters such as `maintenance_work_mem` there: the indexer connects
 through pgbouncer in transaction mode, where a session `SET` leaks onto a
 pooled connection. Indexes built by hand before this pattern existed are
-covered by `IF NOT EXISTS` and stay no-ops.
+covered by `IF NOT EXISTS` and stay no-ops. Do not build indexes or run DDL
+by hand on a deployed database any more (older migration comments that say
+"build it by hand first" are out of date): ship the migration and let the
+deploy run it. Block sync waits while the build runs, then catches up.
+Example: `20261212180000000_claim-agent-submission-date-index.js`
+(`"Claim"("agentAddress", "submissionDate" DESC, "claimId")`, for "a wallet's
+newest claims" without a sort).
 
 **Time columns are `TIMESTAMPTZ(3)`.** Every time the indexer stores is UTC.
 Since the `20261110100000000`–`20261110100003000` migrations the columns say so,
